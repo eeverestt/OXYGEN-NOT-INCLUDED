@@ -4,7 +4,7 @@ import engine.audio.AudioSource;
 import engine.audio.Sound;
 import org.joml.Vector3f;
 
-public class OceanAmbienceDemo implements AutoCloseable {
+public class OceanAmbience implements AutoCloseable {
     public static final String PATH = "sounds/ocean.wav";
 
     private static final float BASE_GAIN = 0.25f;
@@ -16,7 +16,7 @@ public class OceanAmbienceDemo implements AutoCloseable {
     private final AudioSource source;
     private float restY = Float.NaN;
 
-    public OceanAmbienceDemo() {
+    public OceanAmbience() {
         Sound loaded = null;
         try {
             loaded = Sound.loadMono(PATH);

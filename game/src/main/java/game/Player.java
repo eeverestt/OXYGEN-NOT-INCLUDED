@@ -1,11 +1,9 @@
 package game;
 
-import engine.core.Input;
+import engine.core.InputMap;
 import engine.scene.Camera;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-
-import static org.lwjgl.glfw.GLFW.*;
 
 public class Player {
     public final Vector3f position = new Vector3f();
@@ -32,7 +30,7 @@ public class Player {
     private final Vector3f local = new Vector3f();
     private final Vector3f deckPoint = new Vector3f();
 
-    public void update(float delta, Camera cam, Raft raft, float seaLevel, float time) {
+    public void update(float delta, Camera cam, InputMap input, Raft raft, float seaLevel, float time) {
         float prevY = position.y;
 
         Vector3f forward = cam.forward();
@@ -40,20 +38,19 @@ public class Player {
         float flat = (float) Math.sqrt(forward.x * forward.x + forward.z * forward.z);
         float fx = forward.x / flat, fz = forward.z / flat;
 
-        float moveX = 0f, moveZ = 0f;
-        if (Input.isDown(GLFW_KEY_W)) { moveX += fx; moveZ += fz; }
-        if (Input.isDown(GLFW_KEY_S)) { moveX -= fx; moveZ -= fz; }
-        if (Input.isDown(GLFW_KEY_D)) { moveX += right.x; moveZ += right.z; }
-        if (Input.isDown(GLFW_KEY_A)) { moveX -= right.x; moveZ -= right.z; }
+        float walk = input.axis("back", "forward");
+        float strafe = input.axis("left", "right");
+        float moveX = fx * walk + right.x * strafe;
+        float moveZ = fz * walk + right.z * strafe;
 
         float length = (float) Math.sqrt(moveX * moveX + moveZ * moveZ);
         if (length > 0f) {
-            float speed = swimming ? swimSpeed : Input.isDown(GLFW_KEY_LEFT_SHIFT) ? runSpeed : walkSpeed;
+            float speed = swimming ? swimSpeed : input.down("run") ? runSpeed : walkSpeed;
             position.x += moveX / length * speed * delta;
             position.z += moveZ / length * speed * delta;
         }
 
-        if (Input.wasPressed(GLFW_KEY_SPACE) && (onGround || swimming)) velocityY = jumpSpeed;
+        if (input.pressed("jump") && (onGround || swimming)) velocityY = jumpSpeed;
 
         velocityY -= gravity * delta;
         position.y += velocityY * delta;

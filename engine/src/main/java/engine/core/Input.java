@@ -2,12 +2,13 @@ package engine.core;
 
 import static org.lwjgl.glfw.GLFW.*;
 
-public final class Input {
+final class Input {
     private static final boolean[] down = new boolean[GLFW_KEY_LAST + 1];
     private static final boolean[] pressed = new boolean[GLFW_KEY_LAST + 1];
     private static final boolean[] released = new boolean[GLFW_KEY_LAST + 1];
     private static final boolean[] mDown = new boolean[GLFW_MOUSE_BUTTON_LAST + 1];
     private static final boolean[] mPressed = new boolean[GLFW_MOUSE_BUTTON_LAST + 1];
+    private static final boolean[] mReleased = new boolean[GLFW_MOUSE_BUTTON_LAST + 1];
 
     private static double mouseX, mouseY, dx, dy, scroll;
     private static boolean firstMouse = true;
@@ -25,7 +26,7 @@ public final class Input {
         glfwSetMouseButtonCallback(win, (w, b, action, mods) -> {
             if (b < 0 || b > GLFW_MOUSE_BUTTON_LAST) return;
             if (action == GLFW_PRESS) { mDown[b] = true; mPressed[b] = true; }
-            else if (action == GLFW_RELEASE) mDown[b] = false;
+            else if (action == GLFW_RELEASE) { mDown[b] = false; mReleased[b] = true; }
         });
         glfwSetCursorPosCallback(win, (w, x, y) -> {
             if (firstMouse) { mouseX = x; mouseY = y; firstMouse = false; }
@@ -40,23 +41,47 @@ public final class Input {
         java.util.Arrays.fill(pressed, false);
         java.util.Arrays.fill(released, false);
         java.util.Arrays.fill(mPressed, false);
+        java.util.Arrays.fill(mReleased, false);
         dx = dy = scroll = 0;
     }
 
-    public static boolean isDown(int key) { return key >= 0 && key <= GLFW_KEY_LAST && down[key]; }
-    public static boolean wasPressed(int key) { return key >= 0 && key <= GLFW_KEY_LAST && pressed[key]; }
-    public static boolean wasReleased(int key) { return key >= 0 && key <= GLFW_KEY_LAST && released[key]; }
+    static boolean isDown(Key k) { return down[k.code()]; }
+    static boolean wasPressed(Key k) { return pressed[k.code()]; }
+    static boolean wasReleased(Key k) { return released[k.code()]; }
 
-    public static boolean isMouseDown(int button) { return button >= 0 && button <= GLFW_MOUSE_BUTTON_LAST && mDown[button]; }
-    public static boolean wasMousePressed(int button) { return button >= 0 && button <= GLFW_MOUSE_BUTTON_LAST && mPressed[button]; }
+    static boolean isDown(MouseButton b) {
+        return mDown[b.code()];
+    }
 
-    public static float mouseX() { return (float) mouseX; }
-    public static float mouseY() { return (float) mouseY; }
-    public static float mouseDX() { return (float) dx; }
-    public static float mouseDY() { return (float) dy; }
-    public static float scrollDelta() { return (float) scroll; }
+    static boolean wasPressed(MouseButton b) {
+        return mPressed[b.code()];
+    }
 
-    public static void captureMouse(boolean capture) {
+    static boolean wasReleased(MouseButton b) {
+        return mReleased[b.code()];
+    }
+
+    static float mouseX() {
+        return (float) mouseX;
+    }
+
+    static float mouseY() {
+        return (float) mouseY;
+    }
+
+    static float mouseDX() {
+        return (float) dx;
+    }
+
+    static float mouseDY() {
+        return (float) dy;
+    }
+
+    static float scrollDelta() {
+        return (float) scroll;
+    }
+
+    static void captureMouse(boolean capture) {
         glfwSetInputMode(window, GLFW_CURSOR, capture ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
         firstMouse = true;
     }
